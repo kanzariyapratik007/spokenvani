@@ -34,7 +34,10 @@ def site_context(request):
         'site': site_data,
         'all_branches': Branch.objects.filter(status='active'),
         'nav_courses': Course.objects.filter(status='published'),
-        'top_reviews': Testimonial.objects.filter(is_published=True)[:10],
+        'top_reviews': (
+            Testimonial.objects.filter(is_published=True, verified=True)
+            .exclude(student_display_name__in={'Riya Desai', 'Ankit Verma'})[:10]
+        ),
         'unread_notifications': unread_notifications,
         'user_role': user_role,
         'client_phone_raw': '7680927772',

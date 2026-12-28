@@ -113,3 +113,80 @@ class SpokenVaniPlatformTests(TestCase):
         self.assertEqual(end_res.status_code, 302)
         room.refresh_from_db()
         self.assertFalse(room.is_live)
+
+    def test_online_classes_seo_and_indexability(self):
+        import json
+        import re
+        client = Client()
+
+        # Legacy URL and missing trailing slash redirect cleanly
+        redir = client.get('/online-english-classes/')
+        self.assertEqual(redir.status_code, 301)
+        self.assertEqual(redir['Location'], '/online-spoken-english-classes-in-india/')
+        slash_redir = client.get('/online-spoken-english-classes-in-india')
+        self.assertEqual(slash_redir.status_code, 301)
+
+        # Target page metadata, canonical (even with query params), JSON-LD, and placeholder filtering
+        res = client.get('/online-spoken-english-classes-in-india/?utm_source=test')
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        self.assertIn('<title>Online Spoken English Classes in India | SpokenVani</title>', html)
+        self.assertIn('Join online spoken English classes in India with SpokenVani. Practise speaking, grammar and pronunciation in live classes. Book your free demo.', html)
+        self.assertNotIn('name="keywords"', html)
+        self.assertEqual(len(re.findall(r'<link rel="canonical"', html)), 1)
+        self.assertIn('<link rel="canonical" href="https://spokenvani.com/online-spoken-english-classes-in-india/">', html)
+        self.assertNotIn('127.0.0.1', html)
+        self.assertNotIn('AggregateRating', html)
+        self.assertNotIn('Riya Desai', html)
+        self.assertNotIn('Meera Kulkarni', html)
+
+        # Heading hierarchy: single H1 and no skipped heading levels inside <main>
+        main_html = re.search(r'<main>(.*?)</main>', html, flags=re.S).group(1)
+        self.assertEqual(len(re.findall(r'<h1\b', main_html)), 1)
+        heading_levels = [int(lvl) for lvl in re.findall(r'<h([1-6])\b', main_html)]
+        for prev, curr in zip(heading_levels, heading_levels[1:]):
+            self.assertLessEqual(curr, prev + 1, f'Skipped heading level: h{prev} -> h{curr}')
+
+        # Validate all JSON-LD blocks parse cleanly and FAQPage matches visible <details>
+        scripts = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, flags=re.S)
+        self.assertGreaterEqual(len(scripts), 2)
+        faq_schema_count = 0
+        for block in scripts:
+            parsed = json.loads(block)
+            if '@graph' in parsed:
+                for node in parsed['@graph']:
+                    if node.get('@type') == 'FAQPage':
+                        faq_schema_count = len(node.get('mainEntity', []))
+        visible_faq_count = len(re.findall(r'<section class="section" id="faq".*?</section>', html, flags=re.S)[0].split('<details')) - 1
+        self.assertEqual(faq_schema_count, visible_faq_count)
+        self.assertEqual(visible_faq_count, 18)
+
+        # Verify expanded sections & DB-driven learning resources
+        for expected_heading in [
+            'Detailed Spoken English Course Curriculum',
+            'Common English Speaking Challenges and How to Overcome Them',
+            'Practical English Speaking Examples',
+            'How to Choose the Right Online Spoken English Classes in India',
+            'Daily Practice Plan to Improve Your Spoken English',
+            'How Learning Progress Can Be Evaluated',
+            'Live Online Learning vs Recorded English Lessons',
+            'Group Classes vs One-on-One English Coaching',
+            'Course Completion and Continued Learning',
+            'English Learning Resources',
+        ]:
+            self.assertIn(expected_heading, html)
+
+        # Search pages use noindex, follow; robots & sitemap use production HTTPS URLs
+        search_res = client.get('/search/?q=english')
+        self.assertEqual(search_res.status_code, 200)
+        self.assertIn('noindex, follow', search_res.content.decode('utf-8'))
+
+        robots_txt = client.get('/robots.txt').content.decode('utf-8')
+        self.assertIn('Disallow: /app/', robots_txt)
+        self.assertIn('Disallow: /search/', robots_txt)
+        self.assertIn('Sitemap: https://spokenvani.com/sitemap.xml', robots_txt)
+
+        sitemap_xml = client.get('/sitemap.xml').content.decode('utf-8')
+        self.assertIn('https://spokenvani.com/online-spoken-english-classes-in-india/', sitemap_xml)
+        self.assertNotIn('127.0.0.1', sitemap_xml)
+        self.assertNotIn('/app/', sitemap_xml)

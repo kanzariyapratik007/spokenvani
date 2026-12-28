@@ -1,5 +1,6 @@
 {% extends "base_public.html" %}
 {% block title %}{{ page.title|default:"Legal Information" }} — SpokenVani{% endblock %}
+{% block meta_description %}{{ page.seo_description|default:page.title|default:"SpokenVani Legal Information" }} — SpokenVani academy policies and terms.{% endblock %}
 
 {% block content %}
 <section class="section">

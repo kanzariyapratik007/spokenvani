@@ -1,5 +1,8 @@
 {% extends "base_public.html" %}
 {% block title %}{{ course.seo_title|default:course.title }} — SpokenVani{% endblock %}
+{% block meta_description %}{{ course.seo_description|default:course.summary }}{% endblock %}
+{% block og_title %}{{ course.seo_title|default:course.title }} — SpokenVani{% endblock %}
+{% block og_description %}{{ course.seo_description|default:course.summary }}{% endblock %}
 
 {% block content %}
 <section class="section-sm" style="background:#fff;border-bottom:1px solid var(--border);">
@@ -89,7 +92,7 @@
         {% endif %}
         <div style="display:grid;gap:10px;margin-top:20px;">
           <a href="/book-demo/?course={{ course.slug }}" class="btn btn-primary" style="width:100%;">Book Free Demo Class →</a>
-          <a href="/online-spoken-english-classes-in-india/" class="btn btn-mint" style="width:100%;">Online Spoken English Classes in India</a>
+          <a href="/online-spoken-english-classes-in-india/" class="btn btn-mint" style="width:100%;">Explore Live Online Batches</a>
           <a href="{{ client_whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%;">Ask on WhatsApp ({{ client_phone_display }})</a>
         </div>
       </div>
