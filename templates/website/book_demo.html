@@ -1,0 +1,58 @@
+{% extends "base_public.html" %}
+{% block title %}Book a Free Demo — SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="demo-panel">
+      <div>
+        <span class="eyebrow">Free Trial Class</span>
+        <h1>Experience SpokenVani before you enroll.</h1>
+        <p style="margin-top:14px;">Join a 20-minute interactive assessment &amp; demo session with a SpokenVani trainer.</p>
+        <div class="demo-points">
+          <span>✓ &nbsp; Friendly level check (no stressful test)</span>
+          <span>✓ &nbsp; Personalized course &amp; batch recommendation</span>
+          <span>✓ &nbsp; Direct helpline: <a href="tel:+917680927772" style="color:var(--primary);text-decoration:underline;">{{ client_phone_display }}</a></span>
+        </div>
+      </div>
+
+      <div class="demo-form-card">
+        <h3 style="margin-bottom:16px;">Book Your Free Demo</h3>
+        {% if submitted %}
+          <div class="alert alert-success">Demo request received! Our counsellor will reach out on your number shortly.</div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="field">
+            <label for="bdName">Full Name *</label>
+            <input id="bdName" name="name" type="text" required placeholder="Your full name">
+          </div>
+          <div class="field">
+            <label for="bdPhone">Mobile / WhatsApp Number *</label>
+            <input id="bdPhone" name="phone" type="tel" required placeholder="+91 98765 43210">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="bdCourse">Course Interest</label>
+              <select id="bdCourse" name="course">
+                {% for c in courses %}
+                  <option value="{{ c.slug }}" {% if request.GET.course == c.slug %}selected{% endif %}>{{ c.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="bdMode">Preferred Mode</label>
+              <select id="bdMode" name="preferred_mode">
+                <option value="online">Live Online</option>
+                <option value="offline">Offline Classroom</option>
+                <option value="personal">1-on-1 Coaching</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Free Demo Request →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

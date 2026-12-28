@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign In — SpokenVani Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/spokenvani.css' %}">
+</head>
+<body style="display:grid;place-items:center;min-height:100vh;padding:24px;background:radial-gradient(circle at 80% 20%,#E7FAF1 0,transparent 40%),var(--bg);">
+  <div class="card" style="width:min(440px,100%);padding:32px;box-shadow:var(--shadow-lg);">
+    <a href="/" class="brand" style="margin-bottom:22px;">
+      <img src="{% static 'img/spokenvani-logo.jpeg' %}" alt="SpokenVani Logo" style="height:44px;width:auto;max-width:140px;object-fit:contain;border-radius:8px;">
+      <span>SpokenVani</span>
+    </a>
+    <h1 style="font-size:26px;">Welcome back</h1>
+    <p style="font-size:14px;margin:6px 0 22px;">Sign in to access the Admin ERP, Trainer Workspace, or Student Portal.</p>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_username">Username or Email</label>
+        <input id="id_username" name="username" type="text" required autofocus placeholder="Enter username or email">
+      </div>
+      <div class="field">
+        <label for="id_password">Password</label>
+        <input id="id_password" name="password" type="password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Sign In →</button>
+    </form>
+  </div>
+</body>
+</html>

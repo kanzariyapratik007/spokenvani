@@ -1,0 +1,51 @@
+{% extends "base_public.html" %}
+{% block title %}{{ branch.name }} — SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section-sm" style="background:#fff;border-bottom:1px solid var(--border);">
+  <div class="container">
+    <a href="/branches/" style="font:600 13px 'DM Sans',sans-serif;color:var(--muted);">← All Branches</a>
+    <h1 style="margin-top:12px;">{{ branch.name }}</h1>
+    <p style="margin-top:10px;">{{ branch.address }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    <div class="card">
+      <h3>Center Information</h3>
+      <p style="margin-top:10px;font-size:14px;"><strong>City:</strong> {{ branch.city }}, {{ branch.state }}</p>
+      <p style="margin-top:6px;font-size:14px;"><strong>Hours:</strong> {{ branch.opening_hours }}</p>
+      <p style="margin-top:6px;font-size:14px;"><strong>Phone:</strong> <a href="tel:{{ branch.phone }}">{{ branch.phone }}</a></p>
+      {% if branch.facilities %}
+        <h4 style="margin-top:18px;">Facilities</h4>
+        <ul style="margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--muted);">
+          {% for f in branch.facilities %}<li>{{ f }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Active &amp; Upcoming Batches</h3>
+      {% if batches %}
+        <div class="table-wrap" style="margin-top:12px;">
+          <table class="sv-table">
+            <thead><tr><th>Batch</th><th>Course</th><th>Schedule</th></tr></thead>
+            <tbody>
+              {% for b in batches %}
+                <tr>
+                  <td><strong>{{ b.batch_code }}</strong></td>
+                  <td>{{ b.course.title }}</td>
+                  <td>{{ b.schedule_summary }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="margin-top:10px;font-size:14px;">New batches open weekly. <a href="/book-demo/" style="color:var(--blue);">Book a demo</a> for upcoming timings.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

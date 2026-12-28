@@ -1,0 +1,82 @@
+{% extends "base_public.html" %}
+{% block title %}All Courses — SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section-sm" style="background:#fff;border-bottom:1px solid var(--border);">
+  <div class="container">
+    <span class="eyebrow">Course Catalogue</span>
+    <h1>Find the right English program.</h1>
+    <p style="margin-top:12px;max-width:680px;">Filter by your learning goal, current level, or join our <a href="/online-spoken-english-classes-in-india/" style="color:var(--primary);text-decoration:underline;font-weight:700;">Online Spoken English Classes in India</a>.</p>
+
+    <form method="get" class="finder-box" style="margin-top:28px;margin-bottom:0;">
+      <div class="field" style="margin:0;">
+        <label for="q">Search courses</label>
+        <input id="q" name="q" type="search" value="{{ q }}" placeholder="e.g. Interview, IELTS, Spoken...">
+      </div>
+      <div class="field" style="margin:0;">
+        <label for="level">Level</label>
+        <select id="level" name="level">
+          <option value="">All Levels</option>
+          <option value="beginner" {% if selected_level == 'beginner' %}selected{% endif %}>Beginner (A1–A2)</option>
+          <option value="intermediate" {% if selected_level == 'intermediate' %}selected{% endif %}>Intermediate (B1–B2)</option>
+          <option value="advanced" {% if selected_level == 'advanced' %}selected{% endif %}>Advanced (C1–C2)</option>
+        </select>
+      </div>
+      <div class="field" style="margin:0;">
+        <label for="mode">Delivery Mode</label>
+        <select id="mode" name="mode">
+          <option value="">All Modes</option>
+          <option value="Online" {% if selected_mode == 'Online' %}selected{% endif %}>Live Online</option>
+          <option value="Offline" {% if selected_mode == 'Offline' %}selected{% endif %}>Offline Classroom</option>
+          <option value="1-on-1" {% if selected_mode == '1-on-1' %}selected{% endif %}>1-on-1 Coaching</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Apply Filters</button>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if courses %}
+      <div class="grid-3">
+        {% for course in courses %}
+          <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+                <span class="badge badge-info">{{ course.get_level_display }}</span>
+                {% if course.duration_label %}
+                  <span style="font:600 12px 'DM Sans',sans-serif;color:var(--muted);">{{ course.duration_label }}</span>
+                {% endif %}
+              </div>
+              <h3>{{ course.title }}</h3>
+              <p style="font-size:14px;margin-top:8px;">{{ course.summary }}</p>
+              <div style="margin-top:14px;font-size:12px;color:var(--text);">
+                <strong>For:</strong> {{ course.audience }}
+                {% if course.fee_amount %}
+                  <div style="margin-top:6px;"><span class="pill">Starting from ₹{{ course.fee_amount|floatformat:0 }}</span></div>
+                {% endif %}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;">
+                {% for m in course.delivery_modes %}
+                  <span class="badge badge-neutral">{{ m }}</span>
+                {% endfor %}
+              </div>
+            </div>
+            <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+              <a href="/courses/{{ course.slug }}/" class="btn btn-primary btn-sm">View Syllabus →</a>
+              <a href="/book-demo/?course={{ course.slug }}" style="font:700 13px 'DM Sans',sans-serif;color:var(--primary);">Free Demo</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="text-align:center;padding:48px 24px;">
+        <h3>No courses match your current filters</h3>
+        <p style="margin:10px 0 20px;">Try clearing your search query or viewing all SpokenVani programs.</p>
+        <a href="/courses/" class="btn btn-outline">Reset Filters</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

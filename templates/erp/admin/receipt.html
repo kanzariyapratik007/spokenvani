@@ -1,0 +1,30 @@
+{% extends "base_erp.html" %}
+{% block title %}Receipt {{ payment.receipt_number }} — SpokenVani{% endblock %}
+{% block topbar_title %}Payment Receipt{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:680px;margin:0 auto;padding:34px;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:20px;">
+    <div>
+      <h2 style="font-size:22px;">SpokenVani</h2>
+      <p style="font-size:13px;">spokenvani.com · +91 76809 27772</p>
+    </div>
+    <div style="text-align:right;">
+      <span class="badge badge-success">PAID</span>
+      <div style="font:700 13px 'DM Sans',sans-serif;margin-top:6px;">{{ payment.receipt_number }}</div>
+    </div>
+  </div>
+  <div style="display:grid;gap:10px;font-size:14px;">
+    <div><strong>Student:</strong> {{ payment.invoice.student.full_name }} ({{ payment.invoice.student.student_code }})</div>
+    <div><strong>Invoice:</strong> {{ payment.invoice.invoice_number }}</div>
+    <div><strong>Course:</strong> {{ payment.invoice.enrollment.course.title|default:"English Program" }}</div>
+    <div><strong>Payment Method:</strong> {{ payment.get_method_display }}</div>
+    <div><strong>Date:</strong> {{ payment.paid_at|date:"d M Y, h:i A" }}</div>
+    <div style="font-size:20px;font-weight:800;color:var(--primary);margin-top:10px;">Amount Paid: ₹{{ payment.amount|floatformat:0 }}</div>
+  </div>
+  <div style="margin-top:24px;display:flex;gap:10px;">
+    <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">Print Receipt</button>
+    <a href="javascript:history.back()" class="btn btn-outline btn-sm">← Back</a>
+  </div>
+</div>
+{% endblock %}

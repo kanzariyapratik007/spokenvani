@@ -1,0 +1,70 @@
+{% extends "base_erp.html" %}
+{% block title %}Batches — SpokenVani ERP{% endblock %}
+{% block topbar_title %}Batches &amp; Schedules{% endblock %}
+
+{% block content %}
+<div class="erp-page-head"><h1>Batches</h1></div>
+
+<div class="table-wrap" style="margin-bottom:22px;">
+  <table class="sv-table">
+    <thead><tr><th>Code</th><th>Course</th><th>Mode</th><th>Trainer</th><th>Schedule</th><th>Students in Batch</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for b in batches %}
+        <tr>
+          <td><strong>{{ b.batch_code }}</strong></td>
+          <td>{{ b.course.title }}</td>
+          <td><span class="badge badge-info">{{ b.get_mode_display }}</span></td>
+          <td>{{ b.trainer.get_full_name|default:"Unassigned" }}</td>
+          <td>{{ b.schedule_summary }}</td>
+          <td>
+            <strong>{{ b.enrolled_count }} / {{ b.capacity }}</strong>
+            {% if b.enrollments.all %}
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">
+                {% for enr in b.enrollments.all %}
+                  {% if enr.status == 'active' %}
+                    <a href="/app/admin/students/{{ enr.student.id }}/" class="badge badge-neutral" style="font-size:10.5px;">{{ enr.student.full_name }}</a>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-success">{{ b.get_status_display }}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <a href="/app/trainer/batch/{{ b.id }}/start-room/" class="btn btn-primary btn-sm">▶ Live Room</a>
+              <form method="post" action="/app/admin/delete/batch/{{ b.id }}/" onsubmit="return confirm('Delete this batch?');" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline btn-sm" style="color:var(--error);border-color:#F6C3C3;">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom:14px;">Create Batch</h3>
+  <form method="post" class="grid-4">
+    {% csrf_token %}
+    <div class="field" style="margin:0;"><label>Batch Code *</label><input name="batch_code" required placeholder="SV-NEW-01"></div>
+    <div class="field" style="margin:0;">
+      <label>Course *</label>
+      <select name="course" required>{% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}</select>
+    </div>
+    <div class="field" style="margin:0;">
+      <label>Trainer</label>
+      <select name="trainer"><option value="">Select trainer</option>{% for t in trainers %}<option value="{{ t.id }}">{{ t.get_full_name|default:t.username }}</option>{% endfor %}</select>
+    </div>
+    <div class="field" style="margin:0;"><label>Schedule</label><input name="schedule_summary" value="Mon–Fri · 7:00 PM – 8:00 PM"></div>
+    <div class="field" style="margin:0;">
+      <label>Mode</label>
+      <select name="mode"><option value="online">Live Online</option><option value="offline">Offline</option></select>
+    </div>
+    <div class="field" style="margin:0;"><label>Capacity</label><input name="capacity" type="number" value="15"></div>
+    <div class="field" style="margin:0;"><label>Start Date</label><input name="start_date" type="date"></div>
+    <div class="field" style="margin:0;display:flex;align-items:end;"><button type="submit" class="btn btn-primary" style="width:100%;">Create Batch</button></div>
+  </form>
+</div>
+{% endblock %}

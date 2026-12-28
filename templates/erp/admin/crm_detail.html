@@ -1,0 +1,118 @@
+{% extends "base_erp.html" %}
+{% block title %}{{ inquiry.name }} — CRM Detail{% endblock %}
+{% block topbar_title %}Lead 360°{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <div>
+    <a href="/app/admin/crm/" style="font:600 13px 'DM Sans',sans-serif;color:var(--muted);">← Back to CRM</a>
+    <h1 style="margin-top:6px;">{{ inquiry.name }}</h1>
+    <p style="font-size:13px;">{{ inquiry.phone }} · {{ inquiry.email|default:"No email" }} · Source: {{ inquiry.source }}</p>
+  </div>
+  <span class="badge badge-info" style="font-size:13px;padding:7px 14px;">{{ inquiry.get_status_display }}</span>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div style="display:grid;gap:18px;">
+    <div class="card">
+      <h3>Update Pipeline Status</h3>
+      <form method="post" style="margin-top:14px;display:grid;gap:12px;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_status">
+        <div class="field" style="margin:0;">
+          <label>Status</label>
+          <select name="status">
+            {% for k, label in status_choices %}
+              <option value="{{ k }}" {% if inquiry.status == k %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>Notes</label>
+          <textarea name="notes" rows="3">{{ inquiry.notes }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Save Status</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Schedule Demo Session</h3>
+      <form method="post" style="margin-top:14px;display:grid;gap:12px;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="schedule_demo">
+        <div class="form-row">
+          <div class="field" style="margin:0;"><label>Date &amp; Time *</label><input type="datetime-local" name="scheduled_at" required></div>
+          <div class="field" style="margin:0;">
+            <label>Trainer</label>
+            <select name="trainer">
+              <option value="">Any Trainer</option>
+              {% for t in trainers %}<option value="{{ t.id }}">{{ t.get_full_name|default:t.username }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin:0;"><label>Meeting Link or Room</label><input name="meeting_or_room" value="https://meet.google.com/spokenvani-demo"></div>
+        <button type="submit" class="btn btn-outline btn-sm">Schedule Demo →</button>
+      </form>
+    </div>
+
+    {% if inquiry.status != 'converted' %}
+    <div class="card" style="background:var(--mint-light);">
+      <h3>Convert to Enrolled Student</h3>
+      <form method="post" style="margin-top:14px;display:grid;gap:12px;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="convert_student">
+        <div class="form-row">
+          <div class="field" style="margin:0;">
+            <label>Course *</label>
+            <select name="course" required>
+              {% for c in courses %}<option value="{{ c.id }}" {% if inquiry.course_id == c.id %}selected{% endif %}>{{ c.title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Batch</label>
+            <select name="batch">
+              <option value="">Assign later</option>
+              {% for b in batches %}<option value="{{ b.id }}">{{ b.batch_code }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin:0;"><label>Agreed Fee (₹)</label><input type="number" name="agreed_fee" value="8500"></div>
+        <button type="submit" class="btn btn-primary btn-sm">Convert &amp; Generate Invoice →</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Follow-up Timeline</h3>
+    <form method="post" style="margin:14px 0 18px;display:grid;gap:10px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_followup">
+      <div class="form-row">
+        <select name="channel" style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+          <option value="call">Phone Call</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="email">Email</option>
+          <option value="walk_in">Walk-in</option>
+        </select>
+        <input name="outcome" placeholder="Log call or follow-up summary..." required style="border:1px solid var(--border);border-radius:10px;padding:9px;">
+      </div>
+      <button type="submit" class="btn btn-outline btn-sm">Log Follow-up</button>
+    </form>
+
+    <div style="display:grid;gap:10px;">
+      {% for f in follow_ups %}
+        <div style="padding:12px;border:1px solid var(--border);border-radius:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+            <strong>{{ f.get_channel_display }}</strong>
+            <span>{{ f.created_at|date:"d M, h:i A" }}</span>
+          </div>
+          <p style="font-size:13.5px;color:var(--text);margin-top:4px;">{{ f.outcome }}</p>
+        </div>
+      {% empty %}
+        <p style="font-size:13px;">No follow-ups logged yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

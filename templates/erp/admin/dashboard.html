@@ -1,0 +1,103 @@
+{% extends "base_erp.html" %}
+{% block title %}Admin Dashboard — SpokenVani ERP{% endblock %}
+{% block topbar_title %}Admin ERP Overview{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <div>
+    <h1>Institute Overview</h1>
+    <p style="font-size:13px;">Live operational metrics computed from SpokenVani records.</p>
+  </div>
+  <form method="get" style="display:flex;gap:8px;align-items:center;">
+    <select name="branch" onchange="this.form.submit()" style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:#fff;">
+      <option value="">All Branches</option>
+      {% for b in branches %}
+        <option value="{{ b.id }}" {% if selected_branch.id == b.id %}selected{% endif %}>{{ b.name }}</option>
+      {% endfor %}
+    </select>
+    <a href="/app/admin/crm/" class="btn btn-primary btn-sm">+ New Inquiry</a>
+  </form>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Active Students</div>
+    <div class="kpi-value">{{ kpi.active_students }}</div>
+    <div class="kpi-sub">Enrolled learners</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">New Inquiries</div>
+    <div class="kpi-value">{{ kpi.new_inquiries }}</div>
+    <div class="kpi-sub">{{ kpi.total_inquiries }} total leads</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Demos Scheduled</div>
+    <div class="kpi-value">{{ kpi.demos_scheduled }}</div>
+    <div class="kpi-sub">{{ kpi.active_batches }} active batches</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Fee Collections</div>
+    <div class="kpi-value">₹{{ kpi.collections|floatformat:0 }}</div>
+    <div class="kpi-sub">Due/Overdue: ₹{{ kpi.overdue_amount|floatformat:0 }}</div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:22px;">
+  <h3 style="margin-bottom:14px;">CRM Pipeline</h3>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    {% for p in pipeline_counts %}
+      <a href="/app/admin/crm/?status={{ p.key }}" class="badge badge-neutral" style="padding:8px 14px;font-size:12px;">
+        {{ p.label }}: <strong style="color:var(--primary);">{{ p.count }}</strong>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3>Recent Inquiries</h3>
+      <a href="/app/admin/crm/" style="font:700 12px 'DM Sans',sans-serif;color:var(--blue);">View all →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="sv-table">
+        <thead><tr><th>Lead</th><th>Course</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for inq in recent_inquiries %}
+            <tr>
+              <td><a href="/app/admin/crm/{{ inq.id }}/" style="color:var(--primary);font-weight:700;">{{ inq.name }}</a><br><small style="color:var(--muted);">{{ inq.phone }}</small></td>
+              <td>{{ inq.course.title|default:"General" }}</td>
+              <td><span class="badge badge-info">{{ inq.get_status_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">No inquiries yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h3>Today's Sessions</h3>
+      <a href="/app/admin/attendance/" style="font:700 12px 'DM Sans',sans-serif;color:var(--blue);">Attendance →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="sv-table">
+        <thead><tr><th>Batch</th><th>Topic</th><th>Time</th></tr></thead>
+        <tbody>
+          {% for s in sessions_today %}
+            <tr>
+              <td><strong>{{ s.batch.batch_code }}</strong></td>
+              <td>{{ s.topic }}</td>
+              <td>{{ s.starts_at|time:"h:i A" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">No sessions scheduled today.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

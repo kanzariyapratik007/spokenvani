@@ -1,0 +1,123 @@
+{% extends "base_erp.html" %}
+{% block title %}Fees &amp; Receipts — SpokenVani ERP{% endblock %}
+{% block topbar_title %}Fees, Invoices &amp; Payments{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <div>
+    <h1>Fees &amp; Invoices</h1>
+    <p style="font-size:13px;">Filter by Paid, Partial, Unpaid, or Overdue, and record payments with custom dates.</p>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Collected</div>
+    <div class="kpi-value" style="color:var(--success);">₹{{ summary.total_collected|floatformat:0 }}</div>
+    <div class="kpi-sub">{{ summary.paid_count }} fully paid invoice(s)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Balance Due</div>
+    <div class="kpi-value" style="color:var(--warning);">₹{{ summary.total_due|floatformat:0 }}</div>
+    <div class="kpi-sub">{{ summary.partial_count }} partial · {{ summary.unpaid_count }} unpaid</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Overdue Invoices</div>
+    <div class="kpi-value" style="color:var(--error);">{{ summary.overdue_count }}</div>
+    <div class="kpi-sub">Past due date</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Quick Filter</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+      <a href="/app/admin/fees/" class="btn {% if not status_filter %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All</a>
+      <a href="/app/admin/fees/?status=due" class="btn {% if status_filter == 'due' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All Due</a>
+      <a href="/app/admin/fees/?status=paid" class="btn {% if status_filter == 'paid' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Paid</a>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search student or invoice #..." style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:220px;">
+    <select name="status" style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;">
+      <option value="">All Statuses</option>
+      <option value="due" {% if status_filter == 'due' %}selected{% endif %}>All Due (Unpaid + Partial + Overdue)</option>
+      <option value="unpaid" {% if status_filter == 'unpaid' %}selected{% endif %}>Unpaid</option>
+      <option value="partial" {% if status_filter == 'partial' %}selected{% endif %}>Partial</option>
+      <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>Overdue</option>
+      <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>Paid</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a href="/app/admin/fees/" class="btn btn-outline btn-sm">Reset</a>
+  </form>
+</div>
+
+<div class="table-wrap" style="margin-bottom:22px;">
+  <table class="sv-table">
+    <thead><tr><th>Invoice</th><th>Student</th><th>Course</th><th>Total</th><th>Paid</th><th>Due &amp; Due Date</th><th>Status</th><th>Record Payment (Select Dates)</th></tr></thead>
+    <tbody>
+      {% for inv in invoices %}
+        <tr>
+          <td><strong>{{ inv.invoice_number }}</strong></td>
+          <td><a href="/app/admin/students/{{ inv.student.id }}/" style="color:var(--primary);font-weight:600;">{{ inv.student.full_name }}</a></td>
+          <td>{{ inv.enrollment.course.title|default:"—" }}</td>
+          <td>₹{{ inv.total_amount|floatformat:0 }}</td>
+          <td>₹{{ inv.paid_amount|floatformat:0 }}</td>
+          <td>
+            <strong>₹{{ inv.balance_due|floatformat:0 }}</strong>
+            <div style="font-size:11px;color:var(--muted);">Due: {{ inv.due_date|date:"d M Y" }}</div>
+          </td>
+          <td><span class="badge {% if inv.status == 'paid' %}badge-success{% elif inv.status == 'overdue' %}badge-error{% else %}badge-warning{% endif %}">{{ inv.get_status_display }}</span></td>
+          <td>
+            {% if inv.balance_due > 0 %}
+              <form method="post" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                {% csrf_token %}
+                <input type="hidden" name="invoice_id" value="{{ inv.id }}">
+                <input name="amount" type="number" value="{{ inv.balance_due|floatformat:0 }}" title="Amount" style="width:82px;border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:12px;">
+                <select name="method" style="border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:12px;">
+                  <option value="upi">UPI</option>
+                  <option value="card">Card</option>
+                  <option value="bank_transfer">Bank</option>
+                  <option value="cash">Cash</option>
+                </select>
+                <label style="font-size:11px;color:var(--muted);">Paid:<input name="paid_date" type="date" value="{{ today_iso }}" style="border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:11px;margin-left:3px;"></label>
+                <label style="font-size:11px;color:var(--muted);">Next Due:<input name="next_due_date" type="date" value="{{ inv.due_date|date:'Y-m-d' }}" style="border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:11px;margin-left:3px;"></label>
+                <button type="submit" class="btn btn-primary btn-sm">Pay</button>
+              </form>
+            {% else %}
+              <span style="font-size:12px;color:var(--success);font-weight:600;">Settled</span>
+            {% endif %}
+            <form method="post" action="/app/admin/delete/invoice/{{ inv.id }}/" onsubmit="return confirm('Delete this invoice?');" style="display:inline;margin-left:6px;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm" style="color:var(--error);border-color:#F6C3C3;">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8">No invoices match your filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom:14px;">Recent Payment Receipts</h3>
+  <div class="table-wrap">
+    <table class="sv-table">
+      <thead><tr><th>Receipt #</th><th>Student</th><th>Amount</th><th>Method</th><th>Date</th><th>Receipt</th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+          <tr>
+            <td><strong>{{ p.receipt_number }}</strong></td>
+            <td>{{ p.invoice.student.full_name }}</td>
+            <td>₹{{ p.amount|floatformat:0 }}</td>
+            <td>{{ p.get_method_display }}</td>
+            <td>{{ p.paid_at|date:"d M Y, h:i A" }}</td>
+            <td><a href="/app/admin/fees/receipt/{{ p.id }}/" class="btn btn-outline btn-sm">View Receipt →</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

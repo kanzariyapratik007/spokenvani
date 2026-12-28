@@ -1,0 +1,31 @@
+{% extends "base_public.html" %}
+{% block title %}Branches &amp; Online Academy — SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section-sm" style="background:#fff;border-bottom:1px solid var(--border);">
+  <div class="container">
+    <span class="eyebrow">Learning Centers</span>
+    <h1>SpokenVani Branches &amp; Live Online</h1>
+    <p style="margin-top:12px;max-width:680px;">Join our <a href="/online-spoken-english-classes-in-india/" style="color:var(--primary);text-decoration:underline;font-weight:700;">Online Spoken English Classes in India</a> from anywhere or visit an active SpokenVani center. Helpline: <strong>{{ client_phone_display }}</strong>.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2">
+    {% for branch in branches %}
+      <article class="card">
+        <span class="badge {% if branch.is_primary %}badge-success{% else %}badge-info{% endif %}">{{ branch.city }}</span>
+        <h3 style="margin-top:12px;">{{ branch.name }}</h3>
+        <p style="margin-top:8px;font-size:14px;">{{ branch.address }}</p>
+        <div style="margin-top:14px;font-size:13px;color:var(--muted);">
+          <div><strong>Hours:</strong> {{ branch.opening_hours }}</div>
+          <div><strong>Phone:</strong> {{ branch.phone }}</div>
+        </div>
+        <div style="margin-top:18px;">
+          <a href="/branches/{{ branch.slug }}/" class="btn btn-outline btn-sm">View Center &amp; Batches →</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

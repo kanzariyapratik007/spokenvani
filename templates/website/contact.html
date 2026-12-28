@@ -1,0 +1,69 @@
+{% extends "base_public.html" %}
+{% block title %}Contact SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section-sm" style="background:#fff;border-bottom:1px solid var(--border);">
+  <div class="container">
+    <span class="eyebrow">Contact Us</span>
+    <h1>Talk to the SpokenVani team.</h1>
+    <p style="margin-top:12px;max-width:660px;">Have questions about our <a href="/online-spoken-english-classes-in-india/" style="color:var(--primary);text-decoration:underline;font-weight:700;">Online Spoken English Classes in India</a>, course levels, timings, or fees? Reach out directly or send us a message below.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-2" style="align-items:start;">
+    <div style="display:grid;gap:16px;">
+      <div class="card">
+        <h3>Direct Admissions Helpline</h3>
+        <p style="margin-top:8px;">Call or WhatsApp us Monday to Saturday, 8:00 AM – 8:00 PM IST.</p>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="tel:+917680927772" class="btn btn-primary btn-sm">Call {{ client_phone_display }}</a>
+          <a href="{{ client_whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-mint btn-sm">Chat on WhatsApp</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Email Support</h3>
+        <p style="margin-top:6px;"><a href="mailto:{{ site.primary_email|default:'hello@spokenvani.com' }}" style="color:var(--blue);">{{ site.primary_email|default:"hello@spokenvani.com" }}</a></p>
+      </div>
+    </div>
+
+    <div class="card" style="padding:28px;">
+      <h3 style="margin-bottom:16px;">Send a Message</h3>
+      {% if submitted %}
+        <div class="alert alert-success">Thank you! Your message has been received. Our team will contact you shortly.</div>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="field">
+            <label for="cName">Your Name *</label>
+            <input id="cName" name="name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="cPhone">Phone Number *</label>
+            <input id="cPhone" name="phone" type="tel" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="cEmail">Email (optional)</label>
+            <input id="cEmail" name="email" type="email">
+          </div>
+          <div class="field">
+            <label for="cBranch">Branch</label>
+            <select id="cBranch" name="branch">
+              <option value="">Online / General</option>
+              {% for b in branches %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cMsg">Message *</label>
+          <textarea id="cMsg" name="message" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Send Message →</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

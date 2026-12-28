@@ -1,0 +1,90 @@
+{% extends "base_erp.html" %}
+{% block title %}Student Portal — SpokenVani{% endblock %}
+{% block topbar_title %}My Learning Portal{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <div>
+    <h1>Hello, {{ student.full_name }}</h1>
+    <p style="font-size:13px;">Student ID: <strong>{{ student.student_code }}</strong> · Current Level: {{ student.current_level }}</p>
+  </div>
+  <a href="/app/student/assignments/" class="btn btn-primary btn-sm">View Assignments →</a>
+</div>
+
+{% if live_rooms %}
+  <div class="card" style="background:linear-gradient(135deg,#123C36,#1B544B);color:#fff;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+    <div>
+      <span class="badge badge-success" style="background:var(--mint);color:var(--primary);margin-bottom:8px;">● LIVE CLASSROOM ACTIVE</span>
+      {% for lr in live_rooms %}
+        <h3 style="color:#fff;">{{ lr.title }}</h3>
+        <p style="color:#CBE2D9;font-size:13.5px;margin-top:4px;">Topic: {{ lr.topic|default:"Live Speaking Practice" }}</p>
+      {% endfor %}
+    </div>
+    {% for lr in live_rooms %}
+      <a href="/app/room/{{ lr.room_code }}/" class="btn btn-mint">Join Live Class Now →</a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Attendance</div>
+    <div class="kpi-value">{{ student.attendance_percentage }}%</div>
+    <div class="kpi-sub">Computed from attended sessions</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Fluency Score</div>
+    <div class="kpi-value">{{ student.fluency_score }}%</div>
+    <div class="kpi-sub">Latest trainer assessment</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Active Courses</div>
+    <div class="kpi-value">{{ enrollments|length }}</div>
+    <div class="kpi-sub">Enrolled cohorts</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Fee Balance Due</div>
+    <div class="kpi-value">₹{{ total_due|floatformat:0 }}</div>
+    <div class="kpi-sub"><a href="/app/student/fees/" style="color:var(--blue);">View invoices &amp; receipts</a></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 style="margin-bottom:14px;">Upcoming Live Classes</h3>
+    <div class="table-wrap">
+      <table class="sv-table">
+        <thead><tr><th>Date &amp; Time</th><th>Topic</th><th>Batch</th></tr></thead>
+        <tbody>
+          {% for s in upcoming_sessions %}
+            <tr>
+              <td>{{ s.starts_at|date:"d M, h:i A" }}</td>
+              <td><strong>{{ s.topic }}</strong></td>
+              <td>{{ s.batch.batch_code }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">No upcoming classes scheduled yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:14px;">My Enrolled Courses</h3>
+    {% for e in enrollments %}
+      <div style="padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>{{ e.course.title }}</strong>
+          <span class="badge badge-success">{{ e.get_status_display }}</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px;">
+          Batch: {{ e.batch.batch_code|default:"Assigning" }} · {{ e.batch.schedule_summary|default:"" }}
+        </div>
+      </div>
+    {% empty %}
+      <p style="font-size:14px;">No active course enrollments.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

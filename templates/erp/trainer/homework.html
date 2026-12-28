@@ -1,0 +1,56 @@
+{% extends "base_erp.html" %}
+{% block title %}Homework &amp; Feedback — SpokenVani{% endblock %}
+{% block topbar_title %}Homework &amp; Learner Feedback{% endblock %}
+
+{% block content %}
+<div class="erp-page-head"><h1>Homework &amp; Submissions</h1></div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h3>Create New Assignment</h3>
+    <form method="post" style="margin-top:14px;display:grid;gap:12px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_assignment">
+      <div class="field" style="margin:0;">
+        <label>Batch</label>
+        <select name="batch_id" required>{% for b in batches %}<option value="{{ b.id }}">{{ b.batch_code }} — {{ b.course.title }}</option>{% endfor %}</select>
+      </div>
+      <div class="field" style="margin:0;"><label>Title *</label><input name="title" required></div>
+      <div class="field" style="margin:0;"><label>Instructions *</label><textarea name="instructions" rows="3" required></textarea></div>
+      <div class="field" style="margin:0;"><label>Due Date</label><input type="date" name="due_date" required></div>
+      <button type="submit" class="btn btn-primary btn-sm">Assign Homework</button>
+    </form>
+  </div>
+
+  <div style="display:grid;gap:16px;">
+    {% for a in assignments %}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;">
+          <h4>{{ a.title }}</h4>
+          <span class="badge badge-info">{{ a.batch.batch_code }}</span>
+        </div>
+        <p style="font-size:13px;margin:6px 0 14px;">Due: {{ a.due_date|date:"d M Y" }} · {{ a.instructions }}</p>
+        {% for sub in a.submissions.all %}
+          <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-top:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;">
+              <strong>{{ sub.student.full_name }}</strong>
+              <span class="badge {% if sub.status == 'reviewed' %}badge-success{% else %}badge-warning{% endif %}">{{ sub.get_status_display }}</span>
+            </div>
+            <p style="font-size:13px;color:var(--text);margin:8px 0;">{{ sub.response_text }}</p>
+            <form method="post" style="display:flex;gap:8px;flex-wrap:wrap;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="review_submission">
+              <input type="hidden" name="submission_id" value="{{ sub.id }}">
+              <input name="trainer_feedback" value="{{ sub.trainer_feedback }}" placeholder="Write feedback..." style="flex:1;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;">
+              <input name="fluency_score" type="number" min="0" max="100" value="{{ sub.fluency_score|default:'' }}" placeholder="Score %" style="width:80px;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;">
+              <button type="submit" class="btn btn-outline btn-sm">Save</button>
+            </form>
+          </div>
+        {% empty %}
+          <small style="color:var(--muted);">No submissions yet.</small>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base_public.html" %}
+{% block title %}{{ page.title|default:"Legal Information" }} — SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:820px;">
+    <h1>{{ page.title|default:slug|title }}</h1>
+    <div class="card" style="margin-top:24px;padding:30px;line-height:1.8;">
+      {% if page %}
+        {{ page.body|linebreaks }}
+      {% else %}
+        <p>SpokenVani policy information. Contact {{ client_phone_display }} for assistance.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

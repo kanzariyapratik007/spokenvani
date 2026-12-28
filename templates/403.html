@@ -1,0 +1,21 @@
+{% extends "base_public.html" %}
+{% block title %}Access Restricted — SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:560px;text-align:center;">
+    <div class="card" style="padding:40px 28px;">
+      <span class="badge badge-warning" style="margin-bottom:14px;">403 · Access Restricted</span>
+      <h1 style="font-size:28px;">Permission Required</h1>
+      <p style="margin:12px 0 24px;font-size:15px;">
+        Your current account (<strong>{{ request.user.username|default:"Guest" }}</strong> · {{ user_role|default:"no role" }}) does not have permission to view this section.
+        Sign in with an <strong>Admin</strong> account to access full ERP modules.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="/app/redirect/" class="btn btn-primary btn-sm">Go to My Workspace →</a>
+        <a href="/app/logout/" class="btn btn-outline btn-sm">Switch Account / Login</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

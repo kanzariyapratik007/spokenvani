@@ -1,0 +1,141 @@
+{% extends "base_erp.html" %}
+{% block title %}Students Overview &amp; Fee Status — SpokenVani ERP{% endblock %}
+{% block topbar_title %}Students Directory &amp; Anytime Ledger{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <div>
+    <h1>Students Enrolled &amp; Fee Tracker</h1>
+    <p style="font-size:13px;">See who is enrolled, which trainer &amp; batch they are in, what they paid, and upcoming dues at a glance.</p>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Currently Enrolled</div>
+    <div class="kpi-value">{{ summary.total_enrolled }}</div>
+    <div class="kpi-sub">Matching current filter</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Paid</div>
+    <div class="kpi-value" style="color:var(--success);">₹{{ summary.total_paid|floatformat:0 }}</div>
+    <div class="kpi-sub">Collected from shown students</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Payment Remaining</div>
+    <div class="kpi-value" style="color:var(--warning);">₹{{ summary.total_due|floatformat:0 }}</div>
+    <div class="kpi-sub">{{ summary.due_count }} student(s) with pending balance</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Quick Action</div>
+    <div style="margin-top:8px;"><a href="/app/admin/fees/" class="btn btn-primary btn-sm">Record Payment →</a></div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search student name, code, phone..." style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:210px;">
+    <select name="trainer" style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;">
+      <option value="">All Trainers</option>
+      {% for t in trainers %}
+        <option value="{{ t.id }}" {% if selected_trainer == t.id|stringformat:"s" %}selected{% endif %}>{{ t.get_full_name|default:t.username }}</option>
+      {% endfor %}
+    </select>
+    <select name="batch" style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;">
+      <option value="">All Batches</option>
+      {% for b in batches %}
+        <option value="{{ b.id }}" {% if selected_batch == b.id|stringformat:"s" %}selected{% endif %}>{{ b.batch_code }} ({{ b.course.title }})</option>
+      {% endfor %}
+    </select>
+    <select name="fee_status" style="border:1px solid var(--border);border-radius:10px;padding:8px 12px;">
+      <option value="">All Fee Statuses</option>
+      <option value="due" {% if selected_fee == 'due' %}selected{% endif %}>Balance Due</option>
+      <option value="overdue" {% if selected_fee == 'overdue' %}selected{% endif %}>Overdue</option>
+      <option value="paid" {% if selected_fee == 'paid' %}selected{% endif %}>Fully Paid</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a href="/app/admin/students/" class="btn btn-outline btn-sm">Reset</a>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table class="sv-table">
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Course &amp; Batch</th>
+        <th>Assigned Trainer</th>
+        <th>Paid (Last Payment)</th>
+        <th>Balance Due &amp; Next Due Date</th>
+        <th>Fee Status</th>
+        <th>Profile</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in page_obj %}
+        <tr>
+          <td>
+            <strong>{{ row.student.full_name }}</strong>
+            <div style="font-size:11.5px;color:var(--muted);">{{ row.student.student_code }} · {{ row.student.phone }}</div>
+          </td>
+          <td>
+            {% if row.enrollment %}
+              <strong>{{ row.enrollment.course.title }}</strong>
+              <div style="font-size:11.5px;color:var(--muted);">{{ row.batch.batch_code|default:"Batch pending" }}</div>
+            {% else %}
+              <span style="color:var(--muted);">Not enrolled</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if row.trainer %}
+              <strong>{{ row.trainer.get_full_name|default:row.trainer.username }}</strong>
+            {% else %}
+              <span style="color:var(--muted);">Unassigned</span>
+            {% endif %}
+          </td>
+          <td>
+            <strong style="color:var(--success);">₹{{ row.paid_total|floatformat:0 }}</strong>
+            {% if row.last_payment %}
+              <div style="font-size:11.5px;color:var(--muted);">₹{{ row.last_payment.amount|floatformat:0 }} on {{ row.last_payment.paid_at|date:"d M Y" }}</div>
+            {% else %}
+              <div style="font-size:11.5px;color:var(--muted);">No payments yet</div>
+            {% endif %}
+          </td>
+          <td>
+            {% if row.due_total > 0 %}
+              <strong style="color:var(--error);">₹{{ row.due_total|floatformat:0 }} left</strong>
+              {% if row.next_due_date %}
+                <div style="font-size:11.5px;color:var(--muted);">Take by {{ row.next_due_date|date:"d M Y" }}</div>
+              {% endif %}
+            {% else %}
+              <span style="color:var(--success);font-weight:600;">₹0 (Clear)</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if row.fee_status == 'paid' %}
+              <span class="badge badge-success">Paid</span>
+            {% elif row.fee_status == 'overdue' %}
+              <span class="badge badge-error">Overdue</span>
+            {% elif row.fee_status == 'due' %}
+              <span class="badge badge-warning">Partial / Due</span>
+            {% else %}
+              <span class="badge badge-neutral">No Invoice</span>
+            {% endif %}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <a href="/app/admin/students/{{ row.student.id }}/" class="btn btn-outline btn-sm">360° →</a>
+              <form method="post" action="/app/admin/delete/student/{{ row.student.id }}/" onsubmit="return confirm('Delete this student and all their records?');" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline btn-sm" style="color:var(--error);border-color:#F6C3C3;">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">No students match your current filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

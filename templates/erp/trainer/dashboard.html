@@ -1,0 +1,107 @@
+{% extends "base_erp.html" %}
+{% block title %}Trainer Dashboard — SpokenVani{% endblock %}
+{% block topbar_title %}Trainer Workspace{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <div>
+    <h1>Welcome, {{ request.user.get_full_name|default:request.user.username }}</h1>
+    <p style="font-size:13px;">Your today's speaking sessions, assigned batches, and pending homework reviews.</p>
+  </div>
+  <a href="/app/trainer/homework/" class="btn btn-primary btn-sm">+ Assign Homework</a>
+</div>
+
+<div class="card" style="margin-bottom:22px;">
+  <h3 style="margin-bottom:12px;">My Assigned Batches — Quick Attendance</h3>
+  <div class="table-wrap">
+    <table class="sv-table">
+      <thead><tr><th>Batch</th><th>Course</th><th>Schedule</th><th>Students</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for b in batches %}
+          <tr>
+            <td><strong>{{ b.batch_code }}</strong></td>
+            <td>{{ b.course.title }}</td>
+            <td>{{ b.schedule_summary }}</td>
+            <td>{{ b.enrolled_count }} / {{ b.capacity }}</td>
+            <td>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="/app/trainer/batch/{{ b.id }}/start-room/" class="btn btn-primary btn-sm">▶ Start Live Room</a>
+                <a href="/app/trainer/batch/{{ b.id }}/mark-today/" class="btn btn-outline btn-sm">Mark Attendance</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No batches assigned yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:22px;">
+  <div class="card">
+    <h3 style="margin-bottom:14px;">Today's Classes</h3>
+    <div class="table-wrap">
+      <table class="sv-table">
+        <thead><tr><th>Batch</th><th>Topic</th><th>Time</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for s in today_sessions %}
+            <tr>
+              <td><strong>{{ s.batch.batch_code }}</strong></td>
+              <td>{{ s.topic }}</td>
+              <td>{{ s.starts_at|time:"h:i A" }}</td>
+              <td><a href="/app/trainer/attendance/{{ s.id }}/" class="btn btn-primary btn-sm">Mark Attendance</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">No sessions scheduled for today.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:14px;">Upcoming Sessions</h3>
+    <div class="table-wrap">
+      <table class="sv-table">
+        <thead><tr><th>Date</th><th>Batch</th><th>Topic</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for s in upcoming_sessions %}
+            <tr>
+              <td>{{ s.starts_at|date:"d M, h:i A" }}</td>
+              <td><strong>{{ s.batch.batch_code }}</strong></td>
+              <td>{{ s.topic }}</td>
+              <td><a href="/app/trainer/attendance/{{ s.id }}/" class="btn btn-outline btn-sm">Roster</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4">No upcoming sessions.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-bottom:14px;">Pending Homework Reviews ({{ pending_reviews|length }})</h3>
+  {% if pending_reviews %}
+    <div class="table-wrap">
+      <table class="sv-table">
+        <thead><tr><th>Student</th><th>Assignment</th><th>Submitted</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for sub in pending_reviews %}
+            <tr>
+              <td><strong>{{ sub.student.full_name }}</strong></td>
+              <td>{{ sub.assignment.title }}</td>
+              <td>{{ sub.submitted_at|date:"d M Y" }}</td>
+              <td><a href="/app/trainer/homework/" class="btn btn-outline btn-sm">Review →</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="font-size:14px;">All submitted homework has been reviewed!</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base_public.html" %}
+{% block title %}{{ course.seo_title|default:course.title }} — SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section-sm" style="background:#fff;border-bottom:1px solid var(--border);">
+  <div class="container">
+    <nav aria-label="Breadcrumb" style="font:600 13px 'DM Sans',sans-serif;color:var(--muted);margin-bottom:16px;">
+      <a href="/">Home</a> / <a href="/courses/">Courses</a> / <span style="color:var(--primary);">{{ course.title }}</span>
+    </nav>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <span class="pill">{{ course.get_level_display }}</span>
+      {% for m in course.delivery_modes %}
+        <span class="badge badge-info">{{ m }}</span>
+      {% endfor %}
+    </div>
+    <h1>{{ course.title }}</h1>
+    <p style="margin-top:14px;max-width:720px;font-size:18px;">{{ course.summary }}</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container" style="display:grid;grid-template-columns:1.4fr 0.85fr;gap:32px;align-items:start;">
+    <div style="display:grid;gap:28px;">
+      <div class="card">
+        <h3>Who is this course for?</h3>
+        <p style="margin-top:8px;">{{ course.audience }}</p>
+      </div>
+
+      {% if course.outcomes %}
+      <div class="card">
+        <h3>What you will achieve</h3>
+        <ul style="margin:14px 0 0;padding-left:20px;display:grid;gap:10px;color:var(--text);">
+          {% for outcome in course.outcomes %}
+            <li>{{ outcome }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if course.syllabus_modules %}
+      <div>
+        <h3 style="margin-bottom:16px;">Course Syllabus &amp; Modules</h3>
+        <div class="faq-list">
+          {% for mod in course.syllabus_modules %}
+            <details {% if forloop.first %}open{% endif %}>
+              <summary>{{ mod.title }}</summary>
+              <ul style="margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:6px;">
+                {% for topic in mod.topics %}
+                  <li>{{ topic }}</li>
+                {% endfor %}
+              </ul>
+            </details>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if batches %}
+      <div class="card">
+        <h3>Upcoming &amp; Active Batches</h3>
+        <div class="table-wrap" style="margin-top:14px;">
+          <table class="sv-table">
+            <thead><tr><th>Batch</th><th>Mode</th><th>Schedule</th><th>Branch</th></tr></thead>
+            <tbody>
+              {% for b in batches %}
+                <tr>
+                  <td><strong>{{ b.batch_code }}</strong></td>
+                  <td><span class="badge badge-info">{{ b.get_mode_display }}</span></td>
+                  <td>{{ b.schedule_summary }}</td>
+                  <td>{{ b.branch.name|default:"Live Online" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside style="position:sticky;top:96px;display:grid;gap:18px;">
+      <div class="card" style="border-color:var(--primary);box-shadow:var(--shadow-md);">
+        <span class="eyebrow">Enroll or Try Free</span>
+        <h3>{{ course.title }}</h3>
+        {% if course.duration_label %}
+          <p style="margin-top:6px;font-size:14px;"><strong>Duration:</strong> {{ course.duration_label }}</p>
+        {% endif %}
+        {% if course.fee_amount %}
+          <p style="margin-top:6px;font-size:14px;"><strong>Program Fee:</strong> ₹{{ course.fee_amount|floatformat:0 }} <small>(Inclusive of study material)</small></p>
+        {% endif %}
+        <div style="display:grid;gap:10px;margin-top:20px;">
+          <a href="/book-demo/?course={{ course.slug }}" class="btn btn-primary" style="width:100%;">Book Free Demo Class →</a>
+          <a href="/online-spoken-english-classes-in-india/" class="btn btn-mint" style="width:100%;">Online Spoken English Classes in India</a>
+          <a href="{{ client_whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-outline" style="width:100%;">Ask on WhatsApp ({{ client_phone_display }})</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

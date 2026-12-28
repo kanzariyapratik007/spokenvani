@@ -1,0 +1,61 @@
+{% extends "base_public.html" %}
+{% block title %}{{ post.seo_title|default:post.title }} — SpokenVani Blog{% endblock %}
+{% block meta_description %}{{ post.seo_description|default:post.excerpt }}{% endblock %}
+{% block og_type %}article{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "{{ post.title|escapejs }}",
+  "description": "{{ post.excerpt|escapejs }}",
+  "author": {
+    "@type": "Organization",
+    "name": "SpokenVani"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SpokenVani"
+  },
+  "datePublished": "{{ post.published_at|date:'Y-m-d' }}"
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<article class="section-sm">
+  <div class="container" style="max-width:860px;">
+    <nav style="font:600 13px 'DM Sans',sans-serif;color:var(--muted);margin-bottom:16px;">
+      <a href="/blogs/">← Back to all articles</a>
+    </nav>
+
+    {% if post.banner_image %}
+      <img src="{{ post.banner_image.url }}" alt="{{ post.title }}" style="width:100%;max-height:340px;object-fit:cover;border-radius:var(--r-lg);margin-bottom:22px;">
+    {% else %}
+      <div class="blog-banner blog-banner-lg banner-{{ post.banner_theme|default:'forest' }}" style="border-radius:var(--r-lg);margin-bottom:22px;">
+        <span class="blog-banner-cat">{{ post.category }}</span>
+        <div class="blog-banner-wave">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="blog-banner-title" style="font-size:clamp(1.35rem,2.6vw,1.9rem);max-width:680px;">{{ post.title }}</div>
+      </div>
+    {% endif %}
+
+    <h1 style="font-size:clamp(1.85rem,3.6vw,2.65rem);">{{ post.title }}</h1>
+    <div style="margin:12px 0 24px;font:600 13px 'DM Sans',sans-serif;color:var(--muted);">
+      By {{ post.author_name }} · {{ post.reading_time_mins }} min read · {{ post.published_at|date:"d M Y" }}
+    </div>
+    <div class="card" style="padding:32px;line-height:1.8;font-size:16px;color:var(--text);">
+      {{ post.content|linebreaks }}
+    </div>
+    <div class="card" style="margin-top:28px;background:var(--mint-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <div>
+        <h3>Want to practice speaking live?</h3>
+        <p style="font-size:14px;">Explore our <a href="/online-spoken-english-classes-in-india/" style="color:var(--primary);text-decoration:underline;font-weight:700;">Online Spoken English Classes in India</a> or book a free demo session.</p>
+      </div>
+      <a href="/book-demo/" data-open-demo-modal class="btn btn-primary">Book Free Demo →</a>
+    </div>
+  </div>
+</article>
+{% endblock %}

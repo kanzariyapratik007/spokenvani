@@ -1,0 +1,41 @@
+{% extends "base_public.html" %}
+{% block title %}Our Trainers — SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section-sm" style="background:#fff;border-bottom:1px solid var(--border);">
+  <div class="container">
+    <span class="eyebrow">Faculty Directory</span>
+    <h1>Meet your SpokenVani mentors.</h1>
+    <p style="margin-top:12px;max-width:680px;">Approachable communication coaches leading our <a href="/online-spoken-english-classes-in-india/" style="color:var(--primary);text-decoration:underline;font-weight:700;">Online Spoken English Classes in India</a> and classroom batches.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container trainer-grid">
+    {% for trainer in trainers %}
+      <article class="trainer-card">
+        <div class="trainer-photo" style="padding:0;">
+          {% if trainer.photo %}
+            <img src="{{ trainer.photo.url }}" alt="{{ trainer.display_name }}" style="width:100%;height:100%;object-fit:cover;object-position:top center;">
+          {% elif forloop.counter == 1 %}
+            <img src="/static/img/demo-mentor.jpg" alt="{{ trainer.display_name }}" style="width:100%;height:100%;object-fit:cover;object-position:top center;">
+          {% elif forloop.counter == 2 %}
+            <img src="/static/img/trainer-2.jpg" alt="{{ trainer.display_name }}" style="width:100%;height:100%;object-fit:cover;object-position:top center;">
+          {% else %}
+            <img src="/static/img/trainer-3.jpg" alt="{{ trainer.display_name }}" style="width:100%;height:100%;object-fit:cover;object-position:top center;">
+          {% endif %}
+        </div>
+        <div class="trainer-info">
+          <h3>{{ trainer.display_name }}</h3>
+          <p>{{ trainer.specializations }}</p>
+          <p style="font-size:13px;margin-top:10px;">{{ trainer.bio }}</p>
+          <div class="trainer-meta">
+            <span>Exp: {{ trainer.verified_experience }}</span>
+            <span>{{ trainer.branch.city|default:"Live Online" }}</span>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

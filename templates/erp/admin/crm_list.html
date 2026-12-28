@@ -1,0 +1,95 @@
+{% extends "base_erp.html" %}
+{% block title %}CRM &amp; Inquiries — SpokenVani ERP{% endblock %}
+{% block topbar_title %}CRM &amp; Lead Pipeline{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <div>
+    <h1>Inquiries &amp; Leads</h1>
+    <p style="font-size:13px;">Track demo requests, follow-ups, and student conversions.</p>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <a href="?view=list" class="btn {% if view_mode != 'kanban' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">List View</a>
+    <a href="?view=kanban" class="btn {% if view_mode == 'kanban' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Kanban</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;">
+  <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name or phone..." style="border:1px solid var(--border);border-radius:10px;padding:9px 12px;min-width:220px;">
+    <select name="status" style="border:1px solid var(--border);border-radius:10px;padding:9px 12px;">
+      <option value="">All Statuses</option>
+      {% for k, label in status_choices %}
+        <option value="{{ k }}" {% if status_filter == k %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+  </form>
+</div>
+
+{% if view_mode == 'kanban' %}
+  <div class="kanban-board">
+    {% for col in kanban_columns %}
+      <div class="kanban-col">
+        <div class="kanban-col-head"><span>{{ col.label }}</span><span>{{ col.items|length }}</span></div>
+        {% for item in col.items %}
+          <a href="/app/admin/crm/{{ item.id }}/" class="kanban-card">
+            <strong style="font-size:13px;color:var(--primary);">{{ item.name }}</strong>
+            <div style="font-size:12px;color:var(--muted);">{{ item.phone }}</div>
+            <div style="font-size:11px;margin-top:6px;">{{ item.course.title|default:"General" }}</div>
+          </a>
+        {% empty %}
+          <small style="color:var(--muted);">No leads</small>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="table-wrap" style="margin-bottom:22px;">
+    <table class="sv-table">
+      <thead><tr><th>Name</th><th>Phone</th><th>Course</th><th>Mode</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for inq in page_obj %}
+          <tr>
+            <td><strong>{{ inq.name }}</strong></td>
+            <td>{{ inq.phone }}</td>
+            <td>{{ inq.course.title|default:"—" }}</td>
+            <td>{{ inq.get_preferred_mode_display }}</td>
+            <td><span class="badge badge-info">{{ inq.get_status_display }}</span></td>
+            <td>{{ inq.created_at|date:"d M Y" }}</td>
+            <td>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <a href="/app/admin/crm/{{ inq.id }}/" class="btn btn-outline btn-sm">Open →</a>
+                <form method="post" action="/app/admin/delete/inquiry/{{ inq.id }}/" onsubmit="return confirm('Delete this inquiry?');" style="margin:0;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline btn-sm" style="color:var(--error);border-color:#F6C3C3;">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No inquiries match your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<div class="card">
+  <h3 style="margin-bottom:14px;">Add Walk-in / Phone Lead</h3>
+  <form method="post" class="form-row" style="grid-template-columns:repeat(4,1fr);align-items:end;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create_lead">
+    <div class="field" style="margin:0;"><label>Name *</label><input name="name" required></div>
+    <div class="field" style="margin:0;"><label>Phone *</label><input name="phone" required></div>
+    <div class="field" style="margin:0;">
+      <label>Course</label>
+      <select name="course">
+        <option value="">Select course</option>
+        {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">+ Add Lead</button>
+  </form>
+</div>
+{% endblock %}

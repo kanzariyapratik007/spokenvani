@@ -1,0 +1,29 @@
+{% extends "base_erp.html" %}
+{% block title %}Reports — SpokenVani ERP{% endblock %}
+{% block topbar_title %}Reports &amp; Exports{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <h1>Analytics &amp; Reports</h1>
+  <a href="?export=inquiries_csv" class="btn btn-primary btn-sm">Export Inquiries CSV ↓</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Inquiries</div>
+    <div class="kpi-value">{{ total_leads }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Converted Admissions</div>
+    <div class="kpi-value">{{ converted_leads }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Lead Conversion Rate</div>
+    <div class="kpi-value">{{ conversion_rate }}%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Collected Revenue</div>
+    <div class="kpi-value">₹{{ total_revenue|floatformat:0 }}</div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base_erp.html" %}
+{% block title %}Mark Attendance — SpokenVani{% endblock %}
+{% block topbar_title %}Session Attendance{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <div>
+    <a href="/app/trainer/" style="font:600 13px 'DM Sans',sans-serif;color:var(--muted);">← Back to Trainer Dashboard</a>
+    <h1 style="margin-top:6px;">{{ session.batch.batch_code }} — {{ session.topic }}</h1>
+    <p style="font-size:13px;">{{ session.starts_at|date:"d M Y, h:i A" }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <div class="table-wrap">
+      <table class="sv-table">
+        <thead><tr><th>Student Code</th><th>Name</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for row in roster %}
+            <tr>
+              <td><strong>{{ row.student.student_code }}</strong></td>
+              <td>{{ row.student.full_name }}</td>
+              <td>
+                <select name="status_{{ row.student.id }}" style="border:1px solid var(--border);border-radius:8px;padding:7px 10px;">
+                  {% for k, label in status_choices %}
+                    <option value="{{ k }}" {% if row.status == k %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3">No active students enrolled in this batch.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if roster %}
+      <div style="margin-top:18px;">
+        <button type="submit" class="btn btn-primary">Save Session Attendance →</button>
+      </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base_public.html" %}
+{% block title %}Student Reviews &amp; Video Testimonials — SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section-sm" style="background:#fff;border-bottom:1px solid var(--border);">
+  <div class="container">
+    <span class="eyebrow">STUDENT REVIEWS &amp; TESTIMONIALS</span>
+    <h1>What Our Learners Say About Us.</h1>
+    <p style="margin-top:12px;max-width:680px;">Real experiences. Honest feedback. Discover what our students think about SpokenVani's <a href="/online-spoken-english-classes-in-india/" style="color:var(--primary);text-decoration:underline;font-weight:700;">Online Spoken English Classes in India</a>.</p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;">
+      <a href="/reviews/" class="btn {% if not review_type %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All Reviews</a>
+      <a href="/reviews/?type=video" class="btn {% if review_type == 'video' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">▶ Video Reviews</a>
+      <a href="/reviews/?type=text" class="btn {% if review_type == 'text' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Text Stories</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container grid-3">
+    {% for t in reviews %}
+      <article class="quote-card">
+        <div>
+          {% if t.video_file %}
+            <video controls preload="metadata" style="width:100%;border-radius:12px;margin-bottom:14px;max-height:220px;background:#0C302B;">
+              <source src="{{ t.video_file.url }}">
+            </video>
+          {% elif t.video_url %}
+            <div style="margin-bottom:14px;padding:14px;border-radius:12px;background:var(--mint-light);display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <span style="font:700 12.5px 'DM Sans',sans-serif;color:var(--primary);">▶ Video Review</span>
+              <a href="{{ t.video_url }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="min-height:34px;padding:5px 12px;font-size:12px;">Watch Video ↗</a>
+            </div>
+          {% endif %}
+          <div class="stars" aria-label="{{ t.rating }} out of 5 stars">★★★★★</div>
+          <blockquote>“{{ t.quote }}”</blockquote>
+        </div>
+        <div class="quote-person">
+          <span class="quote-avatar">{{ t.student_display_name|slice:":1" }}</span>
+          <span>
+            <b style="font:700 13.5px 'Manrope',sans-serif;">{{ t.student_display_name }}</b>
+            <small>{{ t.course.title|default:t.source_label }}</small>
+          </span>
+        </div>
+      </article>
+    {% empty %}
+      <div class="card" style="grid-column:span 3;text-align:center;padding:44px 20px;">
+        <h3>No reviews in this category yet</h3>
+        <p style="margin:8px 0 18px;">Upload video or text reviews from Admin ERP → CMS &amp; Enquiries.</p>
+        <a href="/reviews/" class="btn btn-outline btn-sm">View All Reviews</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

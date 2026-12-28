@@ -1,0 +1,140 @@
+{% extends "base_erp.html" %}
+{% block title %}Settings &amp; Audit — SpokenVani ERP{% endblock %}
+{% block topbar_title %}System Settings &amp; Audit Trail{% endblock %}
+
+{% block content %}
+<div class="erp-page-head">
+  <h1>Settings, Trainers &amp; Audit Logs</h1>
+</div>
+
+<div class="card" style="margin-bottom:22px;">
+  <h3 style="margin-bottom:14px;">+ Add New Trainer</h3>
+  <form method="post" enctype="multipart/form-data" class="grid-3">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create_trainer">
+    <div class="field" style="margin:0;"><label>First Name *</label><input name="first_name" required
+        placeholder="e.g. Priya"></div>
+    <div class="field" style="margin:0;"><label>Last Name</label><input name="last_name" placeholder="e.g. Patel"></div>
+    <div class="field" style="margin:0;"><label>Login Username *</label><input name="username" required
+        placeholder="e.g. priya_trainer"></div>
+    <div class="field" style="margin:0;"><label>Login Password *</label><input name="password" type="text"
+        value="Password123!" required></div>
+    <div class="field" style="margin:0;"><label>Phone</label><input name="phone" placeholder="+91 98765 43210"></div>
+    <div class="field" style="margin:0;"><label>Email</label><input name="email" type="email"
+        placeholder="priya@spokenvani.com"></div>
+    <div class="field" style="margin:0;"><label>Specializations</label><input name="specializations"
+        value="Spoken English · Pronunciation"></div>
+    <div class="field" style="margin:0;"><label>Experience</label><input name="verified_experience" value="4+ years">
+    </div>
+    <div class="field" style="margin:0;">
+      <label>Branch</label>
+      <select name="branch">
+        <option value="">Live Online</option>
+        {% for b in branches %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field" style="margin:0;"><label>Short Bio</label><input name="bio"
+        placeholder="Trainer bio shown on website..."></div>
+    <div class="field" style="margin:0;"><label>Trainer Photo</label><input name="photo" type="file" accept="image/*"
+        style="padding:7px 10px;"></div>
+    <div class="field" style="margin:0;display:flex;align-items:end;"><button type="submit" class="btn btn-primary"
+        style="width:100%;">Create Trainer →</button></div>
+  </form>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h3>Brand &amp; Contact Settings</h3>
+    <form method="post" style="margin-top:14px;display:grid;gap:12px;">
+      {% csrf_token %}
+      <div class="field" style="margin:0;"><label>Brand Name</label><input name="brand_name"
+          value="{{ site_obj.brand_name }}"></div>
+      <div class="field" style="margin:0;"><label>Primary Phone</label><input name="primary_phone"
+          value="{{ site_obj.primary_phone }}"></div>
+      <div class="field" style="margin:0;"><label>WhatsApp Number</label><input name="whatsapp_number"
+          value="{{ site_obj.whatsapp_number }}"></div>
+      <div class="field" style="margin:0;"><label>Email</label><input name="primary_email"
+          value="{{ site_obj.primary_email }}"></div>
+      <div class="field" style="margin:0;"><label>Tagline</label><input name="tagline" value="{{ site_obj.tagline }}">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Change My Password ({{ request.user.username }})</h3>
+    <form method="post" style="margin-top:14px;display:grid;gap:12px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="change_password">
+      <div class="field" style="margin:0;"><label>Current Password *</label><input name="current_password"
+          type="password" required></div>
+      <div class="field" style="margin:0;"><label>New Password * (min 6 chars)</label><input name="new_password"
+          type="password" required minlength="6"></div>
+      <div class="field" style="margin:0;"><label>Confirm New Password *</label><input name="confirm_password"
+          type="password" required minlength="6"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Update Password →</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" style="margin-top:22px;">
+  <h3 style="margin-bottom:12px;">Recent Audit Logs</h3>
+  <div class="table-wrap" style="margin-top:12px;">
+    <table class="sv-table">
+      <thead>
+        <tr>
+          <th>Actor</th>
+          <th>Action</th>
+          <th>When</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in audits %}
+        <tr>
+          <td>{{ a.actor.username|default:"System" }}</td>
+          <td>{{ a.action }} <small style="color:var(--muted);">({{ a.entity_type }})</small></td>
+          <td>{{ a.created_at|date:"d M, h:i A" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3">No audit events yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:22px;">
+  <h3 style="margin-bottom:12px;">Branches</h3>
+  <div class="table-wrap">
+    <table class="sv-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>City</th>
+          <th>Phone</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in branches %}
+        <tr>
+          <td><strong>{{ b.name }}</strong></td>
+          <td>{{ b.city }}</td>
+          <td>{{ b.phone }}</td>
+          <td>
+            <form method="post" action="/app/admin/delete/branch/{{ b.id }}/"
+              onsubmit="return confirm('Delete this branch?');" style="margin:0;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm"
+                style="color:var(--error);border-color:#F6C3C3;">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

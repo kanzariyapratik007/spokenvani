@@ -1,0 +1,43 @@
+{% extends "base_erp.html" %}
+{% block title %}Assignments — SpokenVani{% endblock %}
+{% block topbar_title %}Speaking &amp; Writing Assignments{% endblock %}
+
+{% block content %}
+<div class="erp-page-head"><h1>My Assignments</h1></div>
+
+<div style="display:grid;gap:16px;">
+  {% for row in assignment_rows %}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3>{{ row.assignment.title }}</h3>
+        <span class="badge badge-info">Due {{ row.assignment.due_date|date:"d M Y" }}</span>
+      </div>
+      <p style="font-size:14px;margin:8px 0 14px;">{{ row.assignment.instructions }}</p>
+
+      {% if row.submission %}
+        <div style="padding:14px;background:var(--mint-light);border-radius:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <strong>Your Submission ({{ row.submission.get_status_display }})</strong>
+            {% if row.submission.fluency_score %}<strong>Score: {{ row.submission.fluency_score }}%</strong>{% endif %}
+          </div>
+          <p style="font-size:13.5px;color:var(--text);margin-top:6px;">{{ row.submission.response_text }}</p>
+          {% if row.submission.trainer_feedback %}
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid #C5E8D6;font-size:13px;color:var(--primary);">
+              <strong>Trainer Feedback:</strong> {{ row.submission.trainer_feedback }}
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <form method="post" style="display:grid;gap:10px;">
+          {% csrf_token %}
+          <input type="hidden" name="assignment_id" value="{{ row.assignment.id }}">
+          <textarea name="response_text" rows="3" required placeholder="Type your speaking script or written response..." style="width:100%;border:1px solid var(--border);border-radius:10px;padding:10px 12px;"></textarea>
+          <div><button type="submit" class="btn btn-primary btn-sm">Submit Assignment →</button></div>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="card"><p>No assignments posted for your batch yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

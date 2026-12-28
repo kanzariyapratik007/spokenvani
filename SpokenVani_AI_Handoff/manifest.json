@@ -1,0 +1,16 @@
+{
+  "project": "SpokenVani",
+  "domain": "spokenvani.com",
+  "package_type": "AI UI/UX and development handoff",
+  "files": [
+    "README.md",
+    "docs/AI_BUILD_PROMPT.md",
+    "docs/DESIGN_SYSTEM.md",
+    "docs/WEBSITE_SPEC.md",
+    "docs/ERP_SPEC.md",
+    "docs/TECHNICAL_ARCHITECTURE.md",
+    "docs/CONTENT_AND_DATA_GUIDE.md",
+    "docs/ACCEPTANCE_CHECKLIST.md",
+    "prototype/index.html"
+  ]
+}

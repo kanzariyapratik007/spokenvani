@@ -1,0 +1,36 @@
+{% extends "base_erp.html" %}
+{% block title %}Attendance — SpokenVani ERP{% endblock %}
+{% block topbar_title %}Session Attendance{% endblock %}
+
+{% block content %}
+<div class="erp-page-head"><h1>Class Sessions &amp; Attendance</h1></div>
+
+<div class="table-wrap">
+  <table class="sv-table">
+    <thead><tr><th>Date &amp; Time</th><th>Batch</th><th>Course</th><th>Topic</th><th>Trainer</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for s in sessions %}
+        <tr>
+          <td>{{ s.starts_at|date:"d M Y, h:i A" }}</td>
+          <td><strong>{{ s.batch.batch_code }}</strong></td>
+          <td>{{ s.batch.course.title }}</td>
+          <td>{{ s.topic }}</td>
+          <td>{{ s.batch.trainer.get_full_name|default:"—" }}</td>
+          <td><span class="badge {% if s.status == 'completed' %}badge-success{% else %}badge-info{% endif %}">{{ s.get_status_display }}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <a href="/app/trainer/attendance/{{ s.id }}/" class="btn btn-outline btn-sm">Mark / Edit →</a>
+              <form method="post" action="/app/admin/delete/session/{{ s.id }}/" onsubmit="return confirm('Delete this session and its attendance?');" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline btn-sm" style="color:var(--error);border-color:#F6C3C3;">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">No sessions found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

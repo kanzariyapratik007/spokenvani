@@ -1,0 +1,37 @@
+{% extends "base_public.html" %}
+{% block title %}Search SpokenVani{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1>Search SpokenVani</h1>
+    <form method="get" style="display:flex;gap:10px;margin:20px 0 32px;max-width:540px;">
+      <input type="search" name="q" value="{{ q }}" placeholder="Search courses, blogs, branches..." style="flex:1;border:1px solid var(--border);border-radius:var(--pill);padding:11px 16px;">
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+
+    {% if q %}
+      <div class="grid-3">
+        <div class="card">
+          <h4>Courses ({{ courses|length }})</h4>
+          <ul style="margin:12px 0 0;padding-left:18px;display:grid;gap:8px;">
+            {% for c in courses %}<li><a href="/courses/{{ c.slug }}/" style="color:var(--blue);">{{ c.title }}</a></li>{% empty %}<li>No matching courses.</li>{% endfor %}
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Blog Articles ({{ blogs|length }})</h4>
+          <ul style="margin:12px 0 0;padding-left:18px;display:grid;gap:8px;">
+            {% for b in blogs %}<li><a href="/blogs/{{ b.slug }}/" style="color:var(--blue);">{{ b.title }}</a></li>{% empty %}<li>No matching articles.</li>{% endfor %}
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Branches ({{ branches|length }})</h4>
+          <ul style="margin:12px 0 0;padding-left:18px;display:grid;gap:8px;">
+            {% for br in branches %}<li><a href="/branches/{{ br.slug }}/" style="color:var(--blue);">{{ br.name }}</a></li>{% empty %}<li>No matching branches.</li>{% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

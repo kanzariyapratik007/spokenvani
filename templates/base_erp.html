@@ -1,0 +1,116 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SpokenVani Workspace{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/spokenvani.css' %}">
+</head>
+<body>
+  <div class="erp-shell">
+    <aside class="erp-sidebar" id="erpSidebar" aria-label="Workspace navigation">
+      <div>
+        <a href="/" class="erp-brand">
+          <img src="{% static 'img/spokenvani-logo.jpeg' %}" alt="SpokenVani Logo" style="height:36px;width:auto;max-width:110px;object-fit:contain;border-radius:8px;background:#fff;padding:2px 4px;">
+          <span>SpokenVani</span>
+        </a>
+
+        {% if user_role == 'trainer' %}
+          <div class="erp-nav-label">Trainer Workspace</div>
+          <nav class="erp-nav-group">
+            <a href="/app/trainer/" class="erp-nav-link {% if active_nav == 'trainer_home' %}active{% endif %}">Today's Classes</a>
+            <a href="/app/trainer/batches/" class="erp-nav-link {% if active_nav == 'trainer_batches' %}active{% endif %}">Batches &amp; Lesson Plans</a>
+            <a href="/app/trainer/homework/" class="erp-nav-link {% if active_nav == 'trainer_homework' %}active{% endif %}">Homework &amp; Feedback</a>
+          </nav>
+        {% elif user_role == 'student' %}
+          <div class="erp-nav-label">Student Portal</div>
+          <nav class="erp-nav-group">
+            <a href="/app/student/" class="erp-nav-link {% if active_nav == 'student_home' %}active{% endif %}">Overview</a>
+            <a href="/app/student/schedule/" class="erp-nav-link {% if active_nav == 'student_schedule' %}active{% endif %}">Class Schedule</a>
+            <a href="/app/student/attendance/" class="erp-nav-link {% if active_nav == 'student_attendance' %}active{% endif %}">My Attendance</a>
+            <a href="/app/student/assignments/" class="erp-nav-link {% if active_nav == 'student_assignments' %}active{% endif %}">Assignments</a>
+            <a href="/app/student/fees/" class="erp-nav-link {% if active_nav == 'student_fees' %}active{% endif %}">Fees &amp; Receipts</a>
+          </nav>
+        {% else %}
+          <div class="erp-nav-label">Operations</div>
+          <nav class="erp-nav-group">
+            <a href="/app/admin/" class="erp-nav-link {% if active_nav == 'dashboard' %}active{% endif %}">Dashboard</a>
+            {% if user_role in 'super_admin,branch_admin,counsellor' %}
+              <a href="/app/admin/crm/" class="erp-nav-link {% if active_nav == 'crm' %}active{% endif %}">CRM &amp; Inquiries</a>
+              <a href="/app/admin/demos/" class="erp-nav-link {% if active_nav == 'demos' %}active{% endif %}">Demo Schedule</a>
+            {% endif %}
+            <a href="/app/admin/students/" class="erp-nav-link {% if active_nav == 'students' %}active{% endif %}">Students 360°</a>
+          </nav>
+          {% if user_role in 'super_admin,branch_admin,accountant' %}
+          <div class="erp-nav-label">Academics &amp; Finance</div>
+          <nav class="erp-nav-group">
+            {% if user_role in 'super_admin,branch_admin' %}
+              <a href="/app/admin/courses/" class="erp-nav-link {% if active_nav == 'courses' %}active{% endif %}">Courses</a>
+              <a href="/app/admin/batches/" class="erp-nav-link {% if active_nav == 'batches' %}active{% endif %}">Batches</a>
+              <a href="/app/admin/attendance/" class="erp-nav-link {% if active_nav == 'attendance' %}active{% endif %}">Attendance</a>
+            {% endif %}
+            <a href="/app/admin/fees/" class="erp-nav-link {% if active_nav == 'fees' %}active{% endif %}">Fees &amp; Receipts</a>
+          </nav>
+          {% endif %}
+          {% if user_role in 'super_admin,branch_admin,accountant' %}
+          <div class="erp-nav-label">Content &amp; System</div>
+          <nav class="erp-nav-group">
+            {% if user_role in 'super_admin,branch_admin' %}
+              <a href="/app/admin/cms/" class="erp-nav-link {% if active_nav == 'cms' %}active{% endif %}">CMS &amp; Enquiries</a>
+            {% endif %}
+            <a href="/app/admin/reports/" class="erp-nav-link {% if active_nav == 'reports' %}active{% endif %}">Reports &amp; Export</a>
+            {% if user_role == 'super_admin' %}
+              <a href="/app/admin/settings/" class="erp-nav-link {% if active_nav == 'settings' %}active{% endif %}">Settings &amp; Audit</a>
+            {% endif %}
+          </nav>
+          {% endif %}
+          {% if user_role == 'super_admin' %}
+            <div class="erp-nav-label">Switch View</div>
+            <nav class="erp-nav-group">
+              <a href="/app/trainer/" class="erp-nav-link">Trainer View</a>
+              <a href="/app/student/" class="erp-nav-link">Student View</a>
+            </nav>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <div style="border-top:1px solid rgba(255,255,255,0.14);padding-top:14px;display:grid;gap:8px;">
+        <a href="/" class="erp-nav-link">← Public Website</a>
+        <a href="/app/logout/" class="erp-nav-link" style="color:#F6B8B8;">Sign Out</a>
+      </div>
+    </aside>
+
+    <div class="erp-main">
+      <header class="erp-topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" class="erp-mobile-toggle" id="erpMobileToggle" aria-label="Toggle workspace menu">☰</button>
+          <span style="font:700 14px 'Manrope',sans-serif;color:var(--primary);">
+            {% block topbar_title %}SpokenVani ERP{% endblock %}
+          </span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="badge badge-info">{{ request.user.profile.get_role_display|default:"User" }}</span>
+          <span style="font:600 13px 'DM Sans',sans-serif;color:var(--text);">
+            {{ request.user.get_full_name|default:request.user.username }}
+          </span>
+        </div>
+      </header>
+
+      <main class="erp-content">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{% static 'js/spokenvani.js' %}"></script>
+</body>
+</html>
